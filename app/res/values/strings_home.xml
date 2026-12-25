@@ -29,7 +29,7 @@
 
     <string name="home_gesture_title">Gesture guide</string>
     <string name="home_got_it">Got it</string>
-    <string name="home_gesture_tip">Native gestures work just like a real iPhone. Swipe up from the bottom for Home, pull down from the top for Notification Center and Control Center. The host status and navigation bars hide automatically while iOS or Harmony Space is in the foreground (pull down from the top to reveal them). Hold the battery icon in the top-right corner for 1.5 seconds to return here.</string>
+    <string name="home_gesture_tip">Native gestures work just like a real iPhone. Swipe up from the bottom for Home, pull down from the top for Notification Center and Control Center. The host status and navigation bars hide automatically while iOS or Harmony Space is in the foreground (pull down from the top to reveal them). In iOS, hold the battery icon in the top-right corner for 1.5 seconds to return here; in Harmony Space, tap "Return to Desktop" in the MMSpace Control Center to return here.</string>
 
     <string name="home_navbar_section">Navigation isolation module (NoNavBar)</string>
     <string name="home_navbar_desc">Hides the host status and navigation bars while iOS or Harmony Space is in the foreground, reveals the status bar on pull-down, restores them on Home, and keeps the lock-screen clock visible.</string>
