@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS Files app icon: a two-tone blue folder with a tab and a soft top highlight,
+     on a subtle light rounded-square body. Self-contained so it can be shown full-bleed. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Soft light rounded-square body -->
+    <path
+        android:pathData="M12,1 L36,1 C42.6,1 47,5.4 47,12 L47,36 C47,42.6 42.6,47 36,47 L12,47 C5.4,47 1,42.6 1,36 L1,12 C1,5.4 5.4,1 12,1 Z"
+        android:fillColor="#FFEAF2FC" />
+
+    <!-- Folder back / tab -->
+    <path
+        android:pathData="M7,15 C7,12.5 9,10.6 11.5,10.6 h7.4 c1.1,0 2.1,0.45 2.9,1.25 l2.1,2.3 c0.35,0.4 0.85,0.6 1.4,0.6 H36.5 c2.5,0 4.5,2 4.5,4.5 v13.3 c0,2.5 -2,4.5 -4.5,4.5 h-25 c-2.5,0 -4.5,-2 -4.5,-4.5 V15 z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="8" android:startY="11" android:endX="40" android:endY="42">
+                <item android:offset="0" android:color="#FF7FC9FF" />
+                <item android:offset="0.5" android:color="#FF2E8BFF" />
+                <item android:offset="1" android:color="#FF0A57D6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Front lighter band -->
+    <path
+        android:fillColor="#FFC4E6FF"
+        android:pathData="M7,21 h34 v2.9 H7 z" />
+    <!-- Subtle top rim -->
+    <path
+        android:fillColor="#FFE2F2FF"
+        android:pathData="M7,17.6 h34 v1.9 H7 z" />
+</vector>

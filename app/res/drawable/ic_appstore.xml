@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS App Store app icon: blue gradient rounded square with the iconic white
+     "A" assembled from tools (hammer + screwdriver + brush). Self-contained artwork
+     so it can be shown full-bleed like a real home-screen icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Blue gradient rounded-square body (iOS squircle approximation) -->
+    <path
+        android:pathData="M12,1 L36,1 C42.6,1 47,5.4 47,12 L47,36 C47,42.6 42.6,47 36,47 L12,47 C5.4,47 1,42.6 1,36 L1,12 C1,5.4 5.4,1 12,1 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="8" android:startY="3" android:endX="40" android:endY="45">
+                <item android:offset="0" android:color="#FF67D0FF" />
+                <item android:offset="0.45" android:color="#FF0A84FF" />
+                <item android:offset="1" android:color="#FF0050C8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Tool "A": left leg (hammer handle) -->
+    <path
+        android:pathData="M25,10 L10,40"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <!-- Tool "A": right leg (screwdriver) -->
+    <path
+        android:pathData="M23,10 L38,40"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round" />
+    <!-- Tool "A": cross bar (brush) -->
+    <path
+        android:pathData="M15,29 L33,29"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.6"
+        android:strokeLineCap="round" />
+    <!-- Hammer head across the apex -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M17.5,7.4 L27.2,12.1 L24.9,16.7 L15.2,12 Z" />
+    <!-- Brush bristles under the cross bar -->
+    <path
+        android:pathData="M17,33 L17,36 M20,33 L20,36 M23,33 L23,36"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+</vector>

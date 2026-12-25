@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- Dark-mode home palette: iOS-style semantic colours over a deep backdrop. -->
+    <color name="home_bg">#FF0B0B0F</color>
+    <color name="home_glow_1">#66007AFF</color>
+    <color name="home_glow_2">#5534C759</color>
+    <color name="home_glow_3">#4AFF9F0A</color>
+    <color name="home_glow_4">#55AF52DE</color>
+    <color name="home_card">#F21C1C1E</color>
+    <color name="home_card_stroke">#24FFFFFF</color>
+    <color name="home_label">#FFF5F5F7</color>
+    <color name="home_secondary">#FF98989E</color>
+    <color name="home_tertiary">#FF98989E</color>
+    <color name="home_separator">#FF38383A</color>
+    <color name="home_blue">#FF0A84FF</color>
+    <color name="home_green">#FF30D158</color>
+    <color name="home_orange">#FFFF9F0A</color>
+    <color name="home_red">#FFFF453A</color>
+    <color name="home_sky">#FF33BDFF</color>
+    <color name="home_purple">#FFBF5AF2</color>
+    <color name="home_indigo">#FF7D7AFF</color>
+    <color name="home_pressed">#FF3A3A3C</color>
+    <color name="home_icon_gray">#FF98989E</color>
+    <color name="home_on_color">#FFFFFFFF</color>
+    <color name="home_status_bg">#20FFFFFF</color>
+    <color name="home_dialog_bg">#FF1C1C1E</color>
+</resources>

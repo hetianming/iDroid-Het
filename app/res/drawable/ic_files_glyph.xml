@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Real iOS Files folder: bright layered-blue folder with highlight + label slot,
+     no background of its own (placed on a white squircle by the home grid). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Folder back / tab: light-to-mid blue -->
+    <path android:pathData="M8,16 C8,13 10,11 13,11 h7 c1.2,0 2.3,0.5 3.1,1.3 l2.2,2.4 c0.4,0.4 0.9,0.6 1.5,0.6 H36 c2.7,0 5,2.3 5,5 v13 c0,2.7 -2.3,5 -5,5 H13 c-2.7,0 -5,-2.3 -5,-5 V16 z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="9" android:startY="12" android:endX="40" android:endY="40">
+                <item android:offset="0" android:color="#FF7BC8FF" />
+                <item android:offset="1" android:color="#FF2E90E8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Folder front body: bright blue, never deep/dark -->
+    <path android:pathData="M7,21 h34 v15 c0,2.8 -2.2,5 -5,5 H12 c-2.8,0 -5,-2.2 -5,-5 V21 z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="10" android:startY="21" android:endX="36" android:endY="42">
+                <item android:offset="0" android:color="#FF4EACFF" />
+                <item android:offset="1" android:color="#FF1282DC" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft highlight band across the top of the front -->
+    <path android:fillColor="#FFC9E8FF" android:pathData="M7,21 h34 v3.2 H7 z" />
+    <!-- Small label slot on the upper-left of the front -->
+    <path android:fillColor="#FFDCEFFF" android:pathData="M11.5,26 h8.2 c0.6,0 1,0.4 1,1 v2.2 c0,0.6 -0.4,1 -1,1 h-8.2 c-0.6,0 -1,-0.4 -1,-1 V27 c0,-0.6 0.4,-1 1,-1 z" />
+</vector>

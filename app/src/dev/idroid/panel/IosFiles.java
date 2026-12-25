@@ -46,7 +46,7 @@ import java.util.Locale;
  */
 public final class IosFiles extends DocumentsProvider {
     private static final String TAG = "iDroid";
-    static final String AUTHORITY = "dev.idroid.panel.files";
+    static final String AUTHORITY = "com.AndtmiOS.He.files";
 
     private static final String FILES = "files", MOBILE = "mobile";
     private static final String DOWNLOADS = "downloads";
@@ -118,15 +118,15 @@ public final class IosFiles extends DocumentsProvider {
 
     /** The file a document id names; throws where it names none, or one outside its root. */
     private File file(String id) throws FileNotFoundException {
+        return file(id, false);
+    }
+
+    private File file(String id, boolean forDeletion) throws FileNotFoundException {
         int colon = id.indexOf(':');
         File base = colon < 0 ? null : base(id.substring(0, colon));
         if (base == null) throw new FileNotFoundException("no root for " + id);
-        return inside(base, id.substring(colon + 1), id);
-    }
-
-    /** base/rel, if it stays inside base through links; throws otherwise. */
-    private static File inside(File base, String rel, String id) throws FileNotFoundException {
-        return IosFileTree.inside(base, rel, id);
+        String rel = id.substring(colon + 1);
+        return forDeletion ? IosFileTree.forDeletion(base, rel, id) : IosFileTree.inside(base, rel, id);
     }
 
     /**
@@ -442,9 +442,8 @@ public final class IosFiles extends DocumentsProvider {
 
     @Override
     public void deleteDocument(String id) throws FileNotFoundException {
-        File f = file(id);
         if (IosFileTree.isRootId(id)) throw new FileNotFoundException("a root is not deleted");
-        if (!delete(f)) throw new FileNotFoundException("cannot delete " + id);
+        if (!delete(file(id, true))) throw new FileNotFoundException("cannot delete " + id);
         changed(parent(id));
     }
 

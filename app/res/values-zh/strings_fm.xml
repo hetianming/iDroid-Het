@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="fm_title">文件管理</string>
+    <string name="fm_pick_ipa">选择 IPA 文件</string>
+    <string name="fm_pick_fw">选择固件文件</string>
+    <string name="fm_root_sdcard">内部存储</string>
+    <string name="fm_up">上级目录</string>
+    <string name="fm_refresh">刷新</string>
+    <string name="fm_show_hidden">隐藏文件</string>
+    <string name="fm_select_all">全选</string>
+    <string name="fm_copy">复制</string>
+    <string name="fm_move">移动</string>
+    <string name="fm_delete">删除</string>
+    <string name="fm_rename">重命名</string>
+    <string name="fm_new_folder">新建文件夹</string>
+    <string name="fm_cancel">取消</string>
+    <string name="fm_confirm">确定</string>
+    <string name="fm_delete_confirm">确定删除所选项目？</string>
+    <string name="fm_rename_title">重命名</string>
+    <string name="fm_new_folder_title">新建文件夹</string>
+    <string name="fm_input_name">名称</string>
+    <string name="fm_empty">空文件夹</string>
+    <string name="fm_need_permission">需要「所有文件访问」权限才能浏览 /sdcard</string>
+    <string name="fm_grant">去授权</string>
+    <string name="fm_copied">已复制</string>
+    <string name="fm_moved">已移动</string>
+    <string name="fm_deleted">已删除</string>
+    <string name="fm_renamed">已重命名</string>
+    <string name="fm_created">已创建</string>
+    <string name="fm_no_clipboard">剪贴板为空</string>
+    <string name="fm_open">打开</string>
+    <string name="fm_details">查看详情</string>
+    <string name="fm_paste">粘贴到此处</string>
+    <string name="fm_actions">操作</string>
+    <string name="fm_copied_clip">已复制，到目标文件夹长按空白处粘贴</string>
+    <string name="fm_cut_clip">已剪切，到目标文件夹长按空白处粘贴</string>
+    <string name="fm_hide_hidden">隐藏隐藏文件</string>
+    <string name="fm_select_first">请先选择项目</string>
+    <string name="fm_copy_failed">无法粘贴到此处</string>
+    <string name="fm_rename_failed">重命名失败（名称可能已占用）</string>
+    <string name="fm_browse_tip">轻触文件夹进入子目录 · 长按文件弹出操作</string>
+    <string name="fm_exit_multi">退出多选</string>
+    <string name="fm_size">大小</string>
+    <string name="fm_modified">修改日期</string>
+    <string name="fm_pick_hint_ipa">点按 .ipa 文件即可安装</string>
+    <string name="fm_pick_hint_fw">点按 .ipsw / .zip 固件文件即可安装</string>
+    <string name="fm_install_ipa">安装 IPA 到 iOS</string>
+    <string name="fm_install_queued">已加入安装队列，下次启动 iOS 后生效</string>
+    <string name="fm_install_selected">安装选中的 %d 个 IPA</string>
+    <string name="fm_install_queued_multi">已将 %d 个 IPA 加入安装队列，下次启动 iOS 后生效</string>
+</resources>

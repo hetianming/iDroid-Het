@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HarmonyOS / OpenHarmony inspired 12-petal radiant ring. White strokes so the
+     home grid can tint it to any icon colour (or keep white on a vivid squircle). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group android:rotation="0" android:pivotX="24" android:pivotY="24">
+        <path android:pathData="M24,6 L24,11.8" android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.6" android:strokeLineCap="round" />
+    </group>
+    <group android:rotation="30" android:pivotX="24" android:pivotY="24">
+        <path android:pathData="M24,6 L24,11.8" android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.6" android:strokeLineCap="round" />
+    </group>
+    <group android:rotation="60" android:pivotX="24" android:pivotY="24">
+        <path android:pathData="M24,6 L24,11.8" android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.6" android:strokeLineCap="round" />
+    </group>
+    <group android:rotation="90" android:pivotX="24" android:pivotY="24">
+        <path android:pathData="M24,6 L24,11.8" android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.6" android:strokeLineCap="round" />
+    </group>
+    <group android:rotation="120" android:pivotX="24" android:pivotY="24">
+        <path android:pathData="M24,6 L24,11.8" android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.6" android:strokeLineCap="round" />
+    </group>
+    <group android:rotation="150" android:pivotX="24" android:pivotY="24">
+        <path android:pathData="M24,6 L24,11.8" android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.6" android:strokeLineCap="round" />
+    </group>
+    <group android:rotation="180" android:pivotX="24" android:pivotY="24">
+        <path android:pathData="M24,6 L24,11.8" android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.6" android:strokeLineCap="round" />
+    </group>
+    <group android:rotation="210" android:pivotX="24" android:pivotY="24">
+        <path android:pathData="M24,6 L24,11.8" android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.6" android:strokeLineCap="round" />
+    </group>
+    <group android:rotation="240" android:pivotX="24" android:pivotY="24">
+        <path android:pathData="M24,6 L24,11.8" android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.6" android:strokeLineCap="round" />
+    </group>
+    <group android:rotation="270" android:pivotX="24" android:pivotY="24">
+        <path android:pathData="M24,6 L24,11.8" android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.6" android:strokeLineCap="round" />
+    </group>
+    <group android:rotation="300" android:pivotX="24" android:pivotY="24">
+        <path android:pathData="M24,6 L24,11.8" android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.6" android:strokeLineCap="round" />
+    </group>
+    <group android:rotation="330" android:pivotX="24" android:pivotY="24">
+        <path android:pathData="M24,6 L24,11.8" android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.6" android:strokeLineCap="round" />
+    </group>
+</vector>

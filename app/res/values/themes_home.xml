@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- Refined iOS-style home theme: light glass over colour, with a matching dialog.
+         Dark mode inherits the night colours from values-night/colors_home.xml. -->
+    <style name="Theme.Home" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/home_bg</item>
+        <item name="android:colorBackground">@color/home_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/home_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:alertDialogTheme">@style/Home.Dialog</item>
+    </style>
+
+    <style name="Home.Dialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/home_dialog_bg</item>
+        <item name="android:colorAccent">@color/home_blue</item>
+        <item name="android:colorControlActivated">@color/home_blue</item>
+        <item name="android:colorControlNormal">@color/home_secondary</item>
+        <item name="android:textColorPrimary">@color/home_label</item>
+        <item name="android:textColorSecondary">@color/home_secondary</item>
+        <item name="android:textColorAlertDialogListItem">@color/home_label</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+    </style>
+
+    <!-- iOS UIAlertController-style dialog: transparent window, our own frosted card,
+         gentle dim so the home backdrop stays visible behind the sheet. -->
+    <style name="Home.IOSDialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimAmount">0.30</item>
+        <item name="android:windowMinWidthMajor">0dp</item>
+        <item name="android:windowMinWidthMinor">0dp</item>
+    </style>
+</resources>

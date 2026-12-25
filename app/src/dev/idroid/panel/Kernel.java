@@ -3,6 +3,7 @@
 package dev.idroid.panel;
 
 import android.content.Context;
+import android.os.Build;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.util.Log;
@@ -23,6 +24,7 @@ import java.nio.file.Path;
 final class Kernel {
     private static final String TAG = "iDroid";
     private static final long PANEL_GONE_MS = 5000;  // for a killed system's panel link to close
+    private static final long PHANTOM_SETTLE_MS = 300;  // wait for PhantomProcessList trimming to finish
     static final String DEFAULT_SERIAL = "F2LXJ0NN0D27";
     /**
      * In the "panel" preferences: how the phone boots with iOS's Dynamic Island, "off" (the
@@ -43,7 +45,12 @@ final class Kernel {
     private static VideoDecoderLink video;  // owned by this boot, not by an Activity
     private static boolean shuttingDown;  // terminal for this app process, guarded by Kernel.class
     private static volatile int generation;  // one more for each boot, to tell a watcher its boot is gone
+    private static volatile int floatWatchBoot = -1;
+    private static volatile int carPlayBluetoothBoot = -1;
     private static final Object bootLock = new Object();  // a boot beginning and a watcher reporting do not cross
+    private static final Object exitLock = new Object();  // guards unexpected-exit analysis per boot
+    private static int analyzedBoot;
+    private static int phantomKilledBoot;
 
     enum State { NO_FIRMWARE, RUNNING, FAILED }
 
@@ -69,7 +76,29 @@ final class Kernel {
     /** Boots iOS unless it is running already (from this or an earlier app process). */
     static synchronized State boot(Context c) {
         if (shuttingDown) return State.FAILED;
+        if (WatchActivity.companion) {
+            return WatchActivity.locked(c, () -> {
+                if (!WatchActivity.available(c) || !panelAnswers(new File(c.getFilesDir(), "panel.sock")))
+                    return State.FAILED;
+                return boot(c, false);
+            });
+        }
         return boot(c, false);
+    }
+
+    /**
+     * Whether no guest is running and the setup guide must run before starting one again
+     * (for example, after phantom-process recovery cleared a stale ADB confirmation).
+     * Preserves reconnects to an already-running guest and returns false while shutting down.
+     */
+    static synchronized boolean needsSetup(Context c) {
+        if (shuttingDown) return false;
+        if (process != null && process.isAlive()) return false;
+        if (!Setup.needed(c)) return false;
+        if (process == null && hasFirmware(c) && panelAnswers(c)) return false;
+        synchronized (bootLock) { ++generation; }
+        shutdown(c);
+        return true;
     }
 
     static synchronized State safeBoot(Context c) throws IOException {
@@ -109,19 +138,25 @@ final class Kernel {
             if (current == Device.MAC) activeMacPanelSpec = savedMacPanelSpec(c);
             if ((current == Device.PHONE || current == Device.MAC) && video == null)
                 video = VideoDecoderLink.reattach(home(c), current == Device.MAC);
-            if (current.wifiBridge()) {
+            // A recreated :watch process finds its guest still running: the clock relay
+            // starts again only in a process that boots or reattaches, so restore it here
+            // with the alarm choice that guest booted with.
+            if (WatchActivity.companion) resumeClockRelay(c, new File(home(c), CLOCK_BOOT));
+            // No Process handle here, so only this watcher sees the guest end: it stops
+            // the Wi-Fi bridge's link and a restored clock relay with it.
+            if (current.wifiBridge() || WatchActivity.companion) {
                 final int reattachBoot;
                 synchronized (bootLock) {
                     reattachBoot = ++generation;
                 }
-                WifiLink.start(c);
+                if (current.wifiBridge()) WifiLink.start(c);
                 watchReattached(c.getApplicationContext(), new File(home(c), "ikernel.reboot"), reattachBoot);
             }
             return State.RUNNING;
         }
         WifiLink.stop();
         synchronized (bootLock) {
-            killAll();  // what is left of a boot that no longer serves the panel
+            stopForBoot(c);  // what is left of a boot that no longer serves the panel
             ++generation;  // a watcher of the last boot's end belongs to that one, not this
         }
         BootStats boot = new BootStats(android.os.SystemClock.elapsedRealtime(), DisplayLink.frames());
@@ -129,6 +164,10 @@ final class Kernel {
         File home = home(c);
         Device device = Device.current(c);
         java.util.List<String> extra = safe ? java.util.Collections.emptyList() : lines(new File(home, "ikernel.args"));
+        // Before the options below are taken out: any kernel option makes this a custom boot.
+        boolean customArgs = !extra.isEmpty();
+        boolean carPlay = BootStats.takeCarPlay(extra);
+        boolean wirelessIap = BootStats.takeCarPlayBluetooth(extra);
         if (device != Device.PHONE) extra = BootStats.withoutPhonePackageFlags(extra);
         java.util.List<String> decoders = takeDecoderOptions(extra, device == Device.MAC);
         String customSerial = serial(c);
@@ -160,7 +199,10 @@ final class Kernel {
         cmd.add("--torch-socket");
         cmd.add(TorchLink.socketPath(c).getPath());
         // Let iOS own its Bluetooth switch even before Android grants radio access.
-        if (device == Device.PHONE && !safe && BluetoothLink.supported(c)) {
+        boolean bluetooth = device == Device.PHONE && !safe && BluetoothLink.supported(c);
+        boolean regularPhone = bluetooth && android.os.Build.VERSION.SDK_INT >= 36 && program.isEmpty();
+        CarPlay.configure(c, regularPhone && carPlay);
+        if (bluetooth) {
             cmd.add("--bluetooth-socket");
             cmd.add(BluetoothLink.path(c).getPath());
         }
@@ -182,7 +224,7 @@ final class Kernel {
         if (device == Device.PHONE) {
             android.content.SharedPreferences prefs = c.getSharedPreferences(PhoneDisplay.PREFS, Context.MODE_PRIVATE);
             int quality = prefs.getInt(PhoneDisplay.SCALE, 3);
-            int points = prefs.getInt(PhoneDisplay.WIDTH, 390);
+            int points = prefs.getInt(PhoneDisplay.WIDTH, PhoneDisplay.AUTO);
             try {
                 display = Device.phoneDisplay(c, points, quality).effective(extra);
                 // Drawn on the CPU, every pixel is the processor's to draw and the link's to
@@ -207,7 +249,11 @@ final class Kernel {
         // Guest file staging, fwprep helpers, and locale sync touch different paths from gpu-host
         // startup; overlap them on a worker thread and join before reading camera/Sileo state.
         Runnable guestPrep = () -> {
-            GuestFiles.install(c, root, camera, sileoSetting, islandFill);
+            // A safe boot leaves the Lock Screen off, so recovery is never behind a
+            // passcode the user may not be able to type.
+            boolean lockScreen = device == Device.PHONE && !safe
+                    && panelPrefs.getBoolean(LockScreen.LOCK_PREF, false);
+            GuestFiles.install(c, root, camera, sileoSetting, islandFill, lockScreen);
             syncAppliedSerial(home, bootSerial);
             if (device.ios()) Locales.apply(c, root);  // Android's languages, region, clock format
         };
@@ -225,6 +271,10 @@ final class Kernel {
                 awaitPrep.run();
             }
         }
+        // The worker can disable the display if the APK lacks the encoder.
+        boolean displayReady = CarPlay.enabled(c);
+        boolean enableIap = regularPhone && (wirelessIap || displayReady);
+        if (enableIap) cmd.add(displayReady ? "--carplay" : "--carplay-bluetooth");
         boolean sileo = sileoSetting && SileoBootstrap.isInstalled(root);
         boolean tweaks = sileo && panelPrefs.getBoolean(SileoBootstrap.TWEAKS_ENABLED + device.model, false);
         if (sileo && !extra.contains("--sileo")) cmd.add("--sileo");
@@ -261,7 +311,7 @@ final class Kernel {
                     prefs.edit().putInt("boot-scale", scale).commit();
                 else Log.w(TAG, "could not refresh MobileGestalt scale");
             }
-            if (display != null && !extra.contains("--phone-display")) {
+            if (display != null && !PhoneDisplay.overrides(extra)) {
                 cmd.add("--phone-display");
                 cmd.add(display.spec());
             }
@@ -295,6 +345,42 @@ final class Kernel {
             cmd.add("--serial");
             cmd.add(customSerial);
         }
+        String repairKey = IconCache.REBUILD + device.model;
+        boolean repair = IconCache.eligible(device.ios(), program, gpu, extra)
+                && panelPrefs.getBoolean(repairKey, false);
+        if (repair) {
+            try {
+                File discarded = IconCache.prepare(home, cmd);
+                if (discarded != null && !FirmwareInstall.deleteTree(discarded))
+                    Log.w(TAG, "Cannot remove old icon cache " + discarded);
+            } catch (IOException e) {
+                Log.w(TAG, "Cannot rebuild icons", e);
+                repair = false;
+            }
+        }
+        // Load only for the supported companion pair. The phone boots before
+        // the user opens the watch, so check its installation at phone boot.
+        File clockBoot = new File(home, CLOCK_BOOT);
+        if (!safe && program.isEmpty() && !customArgs
+                && ((device == Device.PHONE && Device.WATCH.installed(c))
+                    || (device == Device.WATCH && WatchActivity.companion))
+                && "24B156".equals(Device.PHONE.installedBuild(c))
+                && "24S118".equals(Device.WATCH.installedBuild(c))
+                && GuestFiles.stopwatch(c, device, root)) {
+            boolean alarms = WatchSettings.flag(c, NativeAlarms.ENABLED, false);
+            writeClockBoot(clockBoot, alarms);
+            if (WatchActivity.companion) NativeStopwatch.start(c, alarms);
+            if (alarms) {
+                cmd.add("--guest-env");
+                cmd.add("IDROID_SYNC_ALARMS=1");
+            }
+            cmd.add("--only");
+            cmd.add(device == Device.PHONE ? "MobileTimer" : "NanoStopwatch,NanoTimer" + (alarms ? ",NanoAlarm" : ""));
+            cmd.add("--guest-env");
+            cmd.add("DYLD_INSERT_LIBRARIES=/usr/libexec/idroid-stopwatch.dylib");
+        } else {
+            clockBoot.delete();
+        }
         int beforeExtra = cmd.size();
         cmd.addAll(extra);
         boolean requestsGpu = BootStats.requestsGpu(cmd);
@@ -309,17 +395,24 @@ final class Kernel {
         }
         try {
             LogShare.beforeBoot(home);
+            Pin.wrap(cmd);  // S20: keep ikernel and its guests off the M5 cores (#1961)
             process = new ProcessBuilder(cmd)
                     .directory(home)
                     .redirectErrorStream(true)
                     .redirectOutput(new File(home, "ikernel.log"))
                     .start();
+            if (device == Device.PHONE && !safe && program.isEmpty() && !customArgs
+                    && panelPrefs.getBoolean(WatchActivity.AUTO_FLOAT, false) && Device.WATCH.installed(c))
+                floatWatchBoot = thisBoot;
+            if (enableIap) carPlayBluetoothBoot = thisBoot;
             synchronized (boot) {
                 boot.launched = android.os.SystemClock.elapsedRealtime();
                 boot.child = process;
                 boot.gpu = requestsGpu;
                 boot.serviceGpu = gpu.contains("--gpu-only");
             }
+            if (repair && !panelPrefs.edit().remove(repairKey).commit())
+                Log.w(TAG, "Cannot clear icon rebuild request");
             ExitReport.watch(c, process);
             activeMacPanelSpec = macPanelSpec;
             saveMacPanelSpec(c, macPanelSpec);
@@ -385,6 +478,40 @@ final class Kernel {
     /** The boot this is: a watcher reports only while its own is still the latest. */
     static int generation() {
         return generation;
+    }
+
+    // Consumed on the phone UI thread. Dismissing the watch must not reopen
+    // it on the next focus change, Home Screen notification or recreation.
+    /** In a device home: this boot loaded the native clock adapter ("alarms" when it syncs alarms too). */
+    private static final String CLOCK_BOOT = "native-clock.boot";
+
+    private static void writeClockBoot(File f, boolean alarms) {
+        try {
+            java.nio.file.Files.write(f.toPath(), (alarms ? "alarms\n" : "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            Log.w(TAG, "Cannot record the native clock boot", e);
+        }
+    }
+
+    private static void resumeClockRelay(Context c, File f) {
+        if (!f.isFile()) return;
+        try {
+            String s = new String(java.nio.file.Files.readAllBytes(f.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+            NativeStopwatch.start(c, s.trim().equals("alarms"));
+        } catch (IOException e) {
+            Log.w(TAG, "Cannot read the native clock boot", e);
+        }
+    }
+
+    static boolean takeWatchLaunch(int readyBoot) {
+        if (readyBoot < 0 || readyBoot != floatWatchBoot || readyBoot != generation
+                || !started() || ended()) return false;
+        floatWatchBoot = -1;
+        return true;
+    }
+
+    static boolean carPlayBluetooth() {
+        return carPlayBluetoothBoot == generation && started() && !ended();
     }
 
     /** Reports on a boot that ended, unless a later one has begun meanwhile. */
@@ -469,6 +596,14 @@ final class Kernel {
      * never takes the old one's last moments for the new one running.
      */
     static synchronized void switchTo(Context c, Device d) {
+        WatchActivity.locked(c, () -> {
+            switchLocked(c, d);
+            return null;
+        });
+    }
+
+    private static void switchLocked(Context c, Device d) {
+        WatchActivity.retire(c);
         synchronized (bootLock) { ++generation; }  // retire even a watcher without a Process
         BackgroundService.stop();
         WifiLink.stop();
@@ -522,10 +657,17 @@ final class Kernel {
      * between the IPA worker's tasks (Installer.between), which leave a deleted system alone.
      */
     static synchronized boolean deleteSystem(Context c, Device d) {
+        return WatchActivity.locked(c, () -> deleteLocked(c, d));
+    }
+
+    private static boolean deleteLocked(Context c, Device d) {
         AndroidFolder.stop(d);
         if (d == Device.current(c)) {
             WifiLink.stop();
-            switchTo(c, d);
+            switchLocked(c, d);
+        } else if (d == Device.WATCH && Device.current(c) == Device.PHONE) {
+            WatchActivity.retire(c);
+            killAll(true);
         }
         File home = d.home(c), trash = trash(c);
         GuestFiles.cancelAppCryptexBackfill(new File(home, "root"));
@@ -539,6 +681,9 @@ final class Kernel {
             if (!f.renameTo(to)) {
                 Log.w(TAG, "cannot move " + f + " aside");
                 moved = false;
+            } else if ((d == Device.PHONE || d == Device.WATCH) && name.equals("root")) {
+                c.getSharedPreferences("panel", Context.MODE_PRIVATE).edit()
+                        .remove(WatchActivity.AUTO_FLOAT).remove(NativeAlarms.ENABLED).apply();
             } else if (d == Device.MAC && name.equals("root")) {
                 IosFiles.rootsChanged(c);
             }
@@ -617,6 +762,12 @@ final class Kernel {
         return BootStats.resolvePanelSpec(MacDesktop.panelSpec(Device.macPanelGeometry(c)), extra);
     }
 
+    /** Active panel geometry from a local boot or successful reattach, without probing sockets on the UI thread. */
+    static String cachedMacPanelSpec() {
+        Process p = process;
+        return p != null && !p.isAlive() ? null : activeMacPanelSpec;
+    }
+
     /** Returns the active macOS panel spec if this process booted macOS and it is still alive. */
     static String runningMacPanelSpec() {
         Process p = process;
@@ -691,15 +842,82 @@ final class Kernel {
      */
     private static void watchEnd(Context c, Process p, File ended, int boot) {
         Thread t = new Thread(() -> {
+            boolean phantom = false;
             try {
-                p.waitFor();
-            } catch (InterruptedException e) {
-                return;
+                try {
+                    p.waitFor();
+                } catch (InterruptedException e) {
+                    return;
+                }
+                int unexpected = guestEnded(c, p, ended, boot);
+                if (unexpected >= 0) phantom = inspectUnexpectedExit(c, p, boot, unexpected);
+            } finally {
+                synchronized (exitLock) {
+                    if (phantom) phantomKilledBoot = boot;
+                    if (analyzedBoot < boot) analyzedBoot = boot;
+                    exitLock.notifyAll();
+                }
             }
-            guestEnded(c, p, ended, boot);
         }, "ikernel-end");
         t.setDaemon(true);
         t.start();
+    }
+
+    /**
+     * Waits briefly for {@link #watchEnd} to finish checking whether `boot` was stopped by
+     * Android's phantom process limit. Returns true if it was.
+     */
+    static boolean awaitPhantomKill(int boot, long timeoutMs) {
+        long deadline = android.os.SystemClock.uptimeMillis() + timeoutMs;
+        synchronized (exitLock) {
+            while (analyzedBoot < boot && boot == generation) {
+                long left = deadline - android.os.SystemClock.uptimeMillis();
+                if (left <= 0) break;
+                try {
+                    exitLock.wait(left);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+            return phantomKilledBoot == boot;
+        }
+    }
+
+    private static boolean stillOwnsBoot(Process p, int boot) {
+        synchronized (Kernel.class) {
+            synchronized (bootLock) {
+                return process == p && boot == generation;
+            }
+        }
+    }
+
+    private static boolean inspectUnexpectedExit(Context c, Process p, int boot, int status) {
+        if (Build.VERSION.SDK_INT >= 31 && status == ExitSummary.SIGKILL_STATUS) {
+            // PhantomProcessList trims excess child processes one by one; let the pass finish
+            // before counting survivors so a fast wake-up does not read the pre-trim total.
+            android.os.SystemClock.sleep(PHANTOM_SETTLE_MS);
+            if (!stillOwnsBoot(p, boot)) return false;
+            int surviving = countOwnProcesses(Device.current(c) == Device.WATCH);
+            String why = why(c);
+            Setup.Phantom limit = Setup.phantom(c);
+            boolean monitorEnabled = limit == Setup.Phantom.ON || limit == Setup.Phantom.ADB;
+            boolean phantom = ExitSummary.likelyPhantomKill(
+                    Build.VERSION.SDK_INT, monitorEnabled, status, why, surviving);
+            synchronized (Kernel.class) {
+                synchronized (bootLock) {
+                    if (process != p || boot != generation) return false;
+                    if (phantom) Setup.clearPhantomAdb(c);
+                }
+            }
+            Log.w(TAG, "ikernel ended unexpectedly: status=" + status
+                    + ", surviving=" + surviving
+                    + ", phantom=" + Setup.phantomSummary(limit)
+                    + (phantom ? " (suspected Android phantom process limit)" : ""));
+            return phantom;
+        }
+        Log.w(TAG, "ikernel ended unexpectedly: status=" + status);
+        return false;
     }
 
     // A reattached guest has no Process or exit status. Only an explicit marker
@@ -717,25 +935,30 @@ final class Kernel {
         return End.UNKNOWN;
     }
 
-    private static synchronized void guestEnded(Context app, Process child, File marker, int boot) {
-        if (process != child) return;
+    /** Returns the child's exit status on an unexpected exit, or -1 if handled or stale. */
+    private static synchronized int guestEnded(Context app, Process child, File marker, int boot) {
+        if (process != child) return -1;
+        int status = child == null ? -1 : child.exitValue();
         End end;
         synchronized (bootLock) {
-            if (boot != generation) return;  // the marker may already belong to another guest
-            end = takeEnd(marker, child == null ? -1 : child.exitValue());
+            if (boot != generation) return -1;  // the marker may already belong to another guest
+            end = takeEnd(marker, status);
             if (end != End.UNKNOWN || child == null) ++generation;
         }
         if (end == End.UNKNOWN) {
             if (child != null) closeVideo();  // leave unexpected exits to the boot watcher
+            else NativeStopwatch.stop();  // a reattached guest has no boot watcher
+            BackgroundService.dropAudio();
             WifiLink.stop();
-            return;
+            return child != null ? status : -1;
         }
         boolean restart = end == End.RESTART;
         Log.i(TAG, "iOS ended itself: " + (restart ? "restart" : "shut down"));
-        shutdown();
+        shutdown(app);
         EndListener listener = onEnd;
         if (listener != null) listener.onEnd(restart);
         else if (restart) boot(app);
+        return -1;
     }
 
     private static long procStartTime(int pid) {
@@ -751,7 +974,7 @@ final class Kernel {
         }
     }
 
-    private static long[] findInitialIkernelIdentity() {
+    private static long[] findInitialIkernelIdentity(Context app) {
         File[] all = new File("/proc").listFiles();
         if (all == null) return null;
         int selfUid = android.os.Process.myUid();
@@ -761,6 +984,7 @@ final class Kernel {
             try {
                 int pid = Integer.parseInt(f.getName());
                 if (Os.stat(f.getPath()).st_uid != selfUid) continue;
+                if (watchProcess(f) != (Device.current(app) == Device.WATCH)) continue;
                 if (!exePath(Os.readlink(f + "/exe")).endsWith("/libikernel.so")) continue;
                 long st = procStartTime(pid);
                 if (st >= 0 && st < bestStart) {
@@ -783,7 +1007,7 @@ final class Kernel {
     }
 
     private static void watchReattached(Context app, File marker, int boot) {
-        final long[] identity = findInitialIkernelIdentity();
+        final long[] identity = findInitialIkernelIdentity(app);
         Thread t = new Thread(() -> {
             BootWait.PanelLoss loss = new BootWait.PanelLoss();
             while (true) {
@@ -805,12 +1029,12 @@ final class Kernel {
     }
 
     /** Powers the phone off: ends every guest process. */
-    static synchronized void shutdown() {
+    static synchronized void shutdown(Context c) {
         BackgroundService.stop();
         WifiLink.stop();
         ExitReport.finish();
         TorchLink.turnOff();
-        killAll();
+        stopForBoot(c);
         stats = null;
         process = null;
         activeMacPanelSpec = null;
@@ -821,7 +1045,7 @@ final class Kernel {
     /** Powers the current device off and waits for its panel link to go away so the next boot starts fresh. */
     static synchronized void restart(Context c) {
         synchronized (bootLock) { ++generation; }  // a watcher's end belongs to this boot, not a failure
-        shutdown();
+        shutdown(c);
         long deadline = android.os.SystemClock.uptimeMillis() + PANEL_GONE_MS;
         while (panelAnswers(c) && android.os.SystemClock.uptimeMillis() < deadline)
             android.os.SystemClock.sleep(50);
@@ -879,6 +1103,8 @@ final class Kernel {
         String persisted = readDeviceIdentitySerial(new File(home(c), "root"));
         if (persisted != null) return persisted;
         Device d = Device.current(c);
+        if (d == Device.HOMEVIEW) return "H0MEV1EWJ490";
+        if (d == Device.TV) return "F2LXJ0NNJ255";
         if (d == Device.PAD) return DEFAULT_PAD_SERIAL;
         if (d == Device.MAC) return DEFAULT_MAC_SERIAL;
         return DEFAULT_SERIAL;
@@ -1010,10 +1236,10 @@ final class Kernel {
      * service. The caller then removes the app's tasks and ends this process, so Android can
      * reclaim all of iDroid's memory.
      */
-    static synchronized void shutdownAll() {
+    static synchronized void shutdownAll(Context c) {
         shuttingDown = true;  // watchEnd may already have accepted a restart under bootLock
         synchronized (bootLock) { ++generation; }  // a watcher's end belongs to this boot, not a failure
-        shutdown();
+        shutdown(c);
     }
 
     /**
@@ -1025,7 +1251,15 @@ final class Kernel {
      * Not on the main thread.
      */
     static boolean panelAnswers(Context c) {
-        File path = PanelLink.socketPath(c);
+        return panelAnswers(PanelLink.socketPath(c));
+    }
+
+    static boolean companionRunning(Context c) {
+        return Device.current(c) == Device.PHONE && Device.WATCH.installed(c)
+                && panelAnswers(new File(Device.WATCH.home(c), "panel.sock"));
+    }
+
+    private static boolean panelAnswers(File path) {
         if (!path.exists()) return false;
         // Natively the connect does not wait: on a full queue it says so (EAGAIN) at once.
         if (DisplayLink.LOADED) return DisplayLink.listening(path.getPath());
@@ -1038,17 +1272,37 @@ final class Kernel {
     }
 
     /**
-     * Every guest process is an ikernel process of this app (others are not visible in
-     * /proc); the GPU's host and its helpers go with them.
-     */
-    /**
      * Ends what a boot left: iOS's processes at once, then the GPU's host with SIGTERM, which it
      * takes as a quiesce, writing its pipeline cache, so the next boot does not compile again what
      * this one did (seconds of stalls on a driver whose creates are slow). A host that has not
      * ended in HOST_EXIT_MS is killed. Not on the main thread: boot's callers run it on their own.
      */
+    private static void stopForBoot(Context c) {
+        NativeStopwatch.stop();
+        if (WatchActivity.companion) {
+            killAll();
+            return;
+        }
+        WatchActivity.locked(c, () -> {
+            WatchActivity.retire(c);
+            killAll();
+            return null;
+        });
+    }
+
     private static void killAll() {
         closeVideo();  // new boot, device switch or shutdown
+        killAll(WatchActivity.companion);
+    }
+
+    // The native launcher and GPU helpers run in the device home (or its gpu
+    // subdirectory). readlink may spell /data/user/0 as /data/data.
+    private static boolean watchProcess(File proc) throws ErrnoException {
+        String cwd = Os.readlink(proc + "/cwd");
+        return cwd.endsWith("/files/watch") || cwd.endsWith("/files/watch/gpu");
+    }
+
+    private static void killAll(boolean watchOnly) {
         long began = android.os.SystemClock.uptimeMillis();
         File[] entries = new File("/proc").listFiles();
         if (entries == null) return;
@@ -1076,6 +1330,7 @@ final class Kernel {
             }
             ++mine;
             try {
+                if (watchOnly && !watchProcess(e)) continue;
                 String exe = exePath(Os.readlink("/proc/" + pid + "/exe"));
                 if (exe.endsWith("/libikernel.so")) {
                     android.os.Process.killProcess(pid);
@@ -1114,6 +1369,39 @@ final class Kernel {
             }
             if (new File("/proc/" + pid).exists()) android.os.Process.killProcess(pid);
         }
+    }
+
+    /** Counts live managed child processes of this app (ikernel and GPU helpers) in /proc. */
+    private static int countOwnProcesses(boolean watch) {
+        File[] entries = new File("/proc").listFiles();
+        if (entries == null) return -1;
+        int self = android.os.Process.myPid();
+        int uid = android.os.Process.myUid();
+        int count = 0;
+        for (File e : entries) {
+            int pid;
+            try {
+                pid = Integer.parseInt(e.getName());
+            } catch (NumberFormatException x) {
+                continue;
+            }
+            if (pid == self) continue;
+            try {
+                if (Os.stat(e.getPath()).st_uid != uid) continue;
+                String exe = exePath(Os.readlink("/proc/" + pid + "/exe"));
+                if (isManagedProgram(exe) && watchProcess(e) == watch) ++count;
+            } catch (ErrnoException x) {
+                // not ours, or gone
+            }
+        }
+        return count;
+    }
+
+    private static boolean isManagedProgram(String exe) {
+        if (exe.endsWith("/libikernel.so")) return true;
+        for (String program : Gpu.PROGRAMS)
+            if (exe.endsWith("/" + program)) return true;
+        return false;
     }
 
     /** Strips Linux's unlinked-binary suffix so upgraded-APK orphans still match by basename. */

@@ -5,6 +5,12 @@
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="37" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Built-in file manager: browse shared storage (/sdcard). -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -22,10 +28,12 @@
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <!-- The first-run guide: the firmware's download (DownloadService) and the checks. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -36,20 +44,84 @@
          front: asked at the first start, never in the background. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- The phone's signal, carrier and network type, for iOS's status bar (CellularLink): asked
+         when the user turns it on. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
 
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
     </queries>
 
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Built-in OpenHarmony 7.0 runtime (MMSpace engine, merged into AndmiOS). -->
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <permission android:name="com.mmspace.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.mmspace.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
     <application
         android:name=".IdroidApp"
-        android:label="iDroid"
-        android:icon="@mipmap/ic_launcher"
+        android:label="AndmiOS"
+        android:icon="@mipmap/ic_app_icon"
         android:allowBackup="false"
         android:extractNativeLibs="true"
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Panel">
+        <!-- Standalone download manager: speed / size / ETA / file actions. -->
+        <activity
+            android:name=".DownloadsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation"
+            android:theme="@style/Theme.Home" />
+        <!-- ColorOS-17-style software update: GitHub Release auto-check + accelerated download. -->
+        <activity
+            android:name=".UpdateActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation"
+            android:theme="@style/Theme.Home" />
+        <!-- iOS-style Harmony Space: download/install/launch OpenHarmony 7.0 firmware. -->
+        <activity
+            android:name=".HarmonyActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation"
+            android:theme="@style/Theme.Home" />
+        <!-- Refined home screen: the app's launch entry. -->
+        <activity
+            android:name=".HomeActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:launchMode="singleTask"
+            android:enableOnBackInvokedCallback="false"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation"
+            android:theme="@style/Theme.Home">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Built-in MT Manager-style file manager; also the IPA/firmware picker. -->
+        <activity
+            android:name=".FileManagerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation"
+            android:theme="@style/Theme.Home" />
+        <!-- App Store: iOS App Store-style catalogue, downloads and installs IPA into iOS. -->
+        <activity
+            android:name=".StoreActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation"
+            android:theme="@style/Theme.Home" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -58,40 +130,54 @@
             android:windowSoftInputMode="adjustNothing|stateHidden"
             android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <!-- A long press on the app's icon: the settings. -->
-            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+        <!-- Keep the watch's process-local kernel, display and link state separate from iOS. -->
+        <activity
+            android:name=".WatchActivity"
+            android:supportsPictureInPicture="true"
+            android:process=":watch"
+            android:exported="false"
+            android:taskAffinity="dev.idroid.panel.watch"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="adjustNothing|stateHidden"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation" />
+        <receiver
+            android:name=".WatchActivity$Crown"
+            android:process=":watch"
+            android:exported="false" />
         <!-- The settings, in a task of their own: opening them from the launcher's shortcut
              (which clears the task it starts in) leaves iOS's task as it is. -->
         <activity
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title"
-            android:theme="@style/Theme.Idroid"
-            android:taskAffinity="dev.idroid.panel.settings"
+            android:theme="@style/Theme.Home"
+            android:taskAffinity="com.AndtmiOS.He.settings"
             android:screenOrientation="portrait" />
         <activity
             android:name=".SetupActivity"
             android:exported="false"
-            android:theme="@style/Theme.Idroid"
+            android:theme="@style/Theme.Home"
             android:screenOrientation="portrait" />
+        <provider
+            android:name=".WatchSettings"
+            android:authorities="dev.idroid.panel.watchsettings"
+            android:exported="false" />
         <!-- The logs' archives, to the app they are shared with (LogShare). -->
         <provider
             android:name=".LogProvider"
-            android:authorities="dev.idroid.panel.logs"
+            android:authorities="com.AndtmiOS.He.logs"
             android:exported="false"
             android:grantUriPermissions="true" />
         <provider
             android:name=".PrivilegeBinderProvider"
-            android:authorities="dev.idroid.panel.privilege"
+            android:authorities="com.AndtmiOS.He.privilege"
             android:exported="false" />
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="dev.idroid.panel.shizuku"
+            android:authorities="com.AndtmiOS.He.shizuku"
             android:enabled="true"
             android:exported="true"
             android:multiprocess="false"
@@ -107,9 +193,17 @@
         <service
             android:name=".BackgroundService"
             android:exported="false"
-            android:foregroundServiceType="specialUse">
+            android:foregroundServiceType="specialUse|mediaPlayback">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keep the user-started guest OS running while its display is in the background, until shutdown." />
+        </service>
+        <service
+            android:name=".WatchActivity$KeepAlive"
+            android:process=":watch"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keep the companion watch running while the user returns to iPhone." />
         </service>
         <service
             android:name=".DownloadService"
@@ -170,7 +264,7 @@
         <!-- iOS's files in Android's Files app and file pickers (IosFiles). -->
         <provider
             android:name=".IosFiles"
-            android:authorities="dev.idroid.panel.files"
+            android:authorities="com.AndtmiOS.He.files"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS">
@@ -178,5 +272,43 @@
                 <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
             </intent-filter>
         </provider>
+        <provider android:name=".ApkInstallProvider"
+            android:authorities="com.AndtmiOS.He.installer"
+            android:exported="true" android:grantUriPermissions="true" />
+
+        <!-- MMSpace OpenHarmony runtime components (built into AndmiOS, no separate APK). -->
+        <provider android:name="com.mmspace.app.ApkShareProvider"
+            android:exported="false"
+            android:authorities="com.AndtmiOS.He.share-apk;com.mmspace.app.share-apk"
+            android:grantUriPermissions="true" />
+        <provider android:name="com.mmspace.app.files.SharedDocumentsProvider"
+            android:permission="android.permission.MANAGE_DOCUMENTS"
+            android:exported="true"
+            android:authorities="com.AndtmiOS.He.documents;com.mmspace.app.documents"
+            android:grantUriPermissions="true">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+        <service android:name="com.mmspace.app.runtime.MmspaceService"
+            android:exported="true"
+            android:foregroundServiceType="specialUse|mediaPlayback">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-started local OpenHarmony runtime" />
+        </service>
+        <service android:name="com.mmspace.app.hardware.gpu.GpuService"
+            android:exported="false"
+            android:process=":gpu" />
+        <receiver android:name="com.mmspace.app.runtime.HdcEndpointReceiver"
+            android:permission="android.permission.DUMP"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.mmspace.app.HDC_ENDPOINT" />
+            </intent-filter>
+        </receiver>
+        <activity android:name="com.mmspace.app.DisplayActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode|density|fontScale|locale|layoutDirection"
+            android:theme="@style/Theme.MMSpace.Display" />
     </application>
 </manifest>

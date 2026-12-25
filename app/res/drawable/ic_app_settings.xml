@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings full icon: graphite iOS squircle + the real metallic gear (own colours). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <path
+        android:pathData="M6,0.6 L18,0.6 C21.3,0.6 23.4,2.7 23.4,6 L23.4,18 C23.4,21.3 21.3,23.4 18,23.4 L6,23.4 C2.7,23.4 0.6,21.3 0.6,18 L0.6,6 C0.6,2.7 2.7,0.6 6,0.6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="3" android:startY="2" android:endX="21" android:endY="22">
+                <item android:offset="0" android:color="#FFB7B9C0" />
+                <item android:offset="1" android:color="#FF6E7078" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- metallic gear (kept in its own colours) -->
+    <group android:scaleX="0.86" android:scaleY="0.86" android:pivotX="12" android:pivotY="12">
+        <path android:pathData="M 22.30,12.00 L 22.20,13.45 L 19.36,13.89 L 18.54,15.87 L 20.24,18.18 L 19.28,19.28 L 18.18,20.24 L 15.87,18.54 L 13.89,19.36 L 13.45,22.20 L 12.00,22.30 L 10.55,22.20 L 10.11,19.36 L 8.13,18.54 L 5.82,20.24 L 4.72,19.28 L 3.76,18.18 L 5.46,15.87 L 4.64,13.89 L 1.80,13.45 L 1.70,12.00 L 1.80,10.55 L 4.64,10.11 L 5.46,8.13 L 3.76,5.82 L 4.72,4.72 L 5.82,3.76 L 8.13,5.46 L 10.11,4.64 L 10.55,1.80 L 12.00,1.70 L 13.45,1.80 L 13.89,4.64 L 15.87,5.46 L 18.18,3.76 L 19.28,4.72 L 20.24,5.82 L 18.54,8.13 L 19.36,10.11 L 22.20,10.55 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="4" android:startY="3" android:endX="20" android:endY="21">
+                    <item android:offset="0" android:color="#FFF2F3F6" />
+                    <item android:offset="0.45" android:color="#FFC4C6CD" />
+                    <item android:offset="1" android:color="#FF8D8F97" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M 12.0,9.00 A 3.0,3.0 0 1,0 12.0,15.00 A 3.0,3.0 0 1,0 12.0,9.00 Z" android:fillColor="#FF63656D" />
+    </group>
+</vector>

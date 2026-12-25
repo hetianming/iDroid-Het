@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- iOS Settings gear: soft drop shadow + clean white 3D face + recessed slate hole.
+     Matches the real Settings app icon look on a bright slate-blue squircle body. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Soft shadow, offset slightly downward -->
+    <path android:fillColor="#22000000" android:pathData="M 22.30,12.45 L 22.20,13.90 L 19.36,14.34 L 18.54,16.32 L 20.24,18.63 L 19.28,19.73 L 18.18,20.69 L 15.87,18.99 L 13.89,19.81 L 13.45,22.65 L 12.00,22.75 L 10.55,22.65 L 10.11,19.81 L 8.13,18.99 L 5.82,20.69 L 4.72,19.73 L 3.76,18.63 L 5.46,16.32 L 4.64,14.34 L 1.80,13.90 L 1.70,12.45 L 1.80,11.00 L 4.64,10.56 L 5.46,8.58 L 3.76,6.27 L 4.72,5.17 L 5.82,4.21 L 8.13,5.91 L 10.11,5.09 L 10.55,2.25 L 12.00,2.15 L 13.45,2.25 L 13.89,5.09 L 15.87,5.91 L 18.18,4.21 L 19.28,5.17 L 20.24,6.27 L 18.54,8.58 L 19.36,10.56 L 22.20,11.00 Z" />
+    <!-- Clean white gear face -->
+    <path android:pathData="M 22.30,12.00 L 22.20,13.45 L 19.36,13.89 L 18.54,15.87 L 20.24,18.18 L 19.28,19.28 L 18.18,20.24 L 15.87,18.54 L 13.89,19.36 L 13.45,22.20 L 12.00,22.30 L 10.55,22.20 L 10.11,19.36 L 8.13,18.54 L 5.82,20.24 L 4.72,19.28 L 3.76,18.18 L 5.46,15.87 L 4.64,13.89 L 1.80,13.45 L 1.70,12.00 L 1.80,10.55 L 4.64,10.11 L 5.46,8.13 L 3.76,5.82 L 4.72,4.72 L 5.82,3.76 L 8.13,5.46 L 10.11,4.64 L 10.55,1.80 L 12.00,1.70 L 13.45,1.80 L 13.89,4.64 L 15.87,5.46 L 18.18,3.76 L 19.28,4.72 L 20.24,5.82 L 18.54,8.13 L 19.36,10.11 L 22.20,10.55 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="4" android:startY="3" android:endX="20" android:endY="21">
+                <item android:offset="0" android:color="#FFFFFF" />
+                <item android:offset="0.55" android:color="#F4F7FC" />
+                <item android:offset="1" android:color="#D9E2F0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Recessed centre hole -->
+    <path android:pathData="M 12.0,9.00 A 3.0,3.0 0 1,0 12.0,15.00 A 3.0,3.0 0 1,0 12.0,9.00 Z" android:fillColor="#5A6D99" />
+</vector>

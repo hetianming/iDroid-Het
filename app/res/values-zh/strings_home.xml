@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="home_version">版本 %1$s</string>
+    <string name="home_welcome">在手机上原生运行 iOS</string>
+    <string name="home_status_ready">可以启动</string>
+    <string name="home_status_running">iOS 正在运行</string>
+    <string name="home_status_setup">需要完成初始设置</string>
+    <string name="home_status_no_firmware">固件未安装</string>
+
+    <string name="home_section_start">开始使用</string>
+    <string name="home_section_tools">工具</string>
+    <string name="home_section_system">系统</string>
+
+    <string name="home_row_gesture">手势指南</string>
+    <string name="home_row_gesture_sub">了解 iOS 操作手势</string>
+    <string name="home_row_install">安装应用</string>
+    <string name="home_row_install_sub">从本地 IPA 文件安装</string>
+    <string name="home_row_link">链接安装</string>
+    <string name="home_row_link_sub">下载并安装 IPA</string>
+    <string name="home_row_settings">设置</string>
+    <string name="home_row_settings_sub">显示、GPU、语言等</string>
+    <string name="home_row_firmware">固件版本</string>
+
+    <string name="home_system_not_installed">未安装</string>
+    <string name="home_button_install">安装 iOS 固件</string>
+    <string name="home_button_launch">启动 iOS</string>
+    <string name="home_button_enter">进入 iOS 主屏幕</string>
+
+    <string name="home_gesture_title">手势指南</string>
+    <string name="home_got_it">知道了</string>
+    <string name="home_gesture_tip">原生手势与真机一致：从底部上滑返回主屏幕，从顶部下滑打开通知中心与控制中心。进入 iOS 或鸿蒙空间时自动隐藏宿主机状态栏与导航条（顶部下滑可唤出）；长按屏幕右上角的电池图标 1.5 秒即可返回此页面。</string>
+
+    <string name="home_navbar_section">导航隔离模块（NoNavBar）</string>
+    <string name="home_navbar_desc">进入 iOS 或鸿蒙空间前台时自动隐藏宿主机状态栏与导航条，顶部下滑可唤出状态栏，返回首页自动恢复，锁屏时保留时钟显示。</string>
+    <string name="home_navbar_setup">安装后请在 LSPosed 中启用该模块，作用域勾选「系统界面」和「AndmiOS」，再重启 SystemUI（或重启一次手机）生效。</string>
+    <string name="home_navbar_install">安装导航隔离模块</string>
+    <string name="home_navbar_reinstall">已安装：%1$s · 重新安装</string>
+    <string name="home_navbar_installing">正在安装…</string>
+    <string name="home_navbar_ok">导航隔离模块已安装，请在 LSPosed 中启用后生效。</string>
+    <string name="home_navbar_fail">安装失败：%1$s</string>
+    <string name="home_navbar_conflict">已替换签名不同的旧版模块，请在 LSPosed 中重新启用。</string>
+    <string name="home_navbar_no_root">安装该模块需要 root 权限</string>
+
+    <string name="home_setup_first">请先启动 iOS 完成初始设置</string>
+    <string name="home_switch_iphone">请先在设置中切换为 iPhone</string>
+    <string name="home_install_title">安装 IPA</string>
+    <string name="home_input_url">https://example.com/App.ipa</string>
+    <string name="home_download_install">下载并安装</string>
+    <string name="home_invalid_url">请输入有效的 http:// 或 https:// 地址</string>
+    <string name="home_cancel">取消</string>
+    <string name="home_queued">已加入安装队列</string>
+    <string name="home_connecting">正在连接…</string>
+    <string name="home_downloading">正在下载…</string>
+    <string name="home_download_failed">下载失败（HTTP %1$d）</string>
+    <string name="home_download_canceled">已取消下载</string>
+    <string name="home_download_error">无法下载该 IPA</string>
+    <string name="home_install_failed">无法启动安装程序</string>
+    <string name="home_preparing">正在准备下载…</string>
+
+    <string name="home_badge_ios">iOS</string>
+    <string name="home_badge_native">原生</string>
+
+    <!-- 宫格 / 首卡（精致设计） -->
+    <string name="home_hero_ready">iOS 已就绪</string>
+    <string name="home_hero_no_firmware">iOS 固件未安装</string>
+    <string name="home_installed">已安装</string>
+    <string name="home_device_iphone">iPhone</string>
+    <string name="home_sub_gesture">了解操作手势</string>
+    <string name="home_sub_install">本地 IPA 安装</string>
+    <string name="home_sub_link">下载并安装 IPA</string>
+    <string name="home_sub_settings">显示 · GPU · 语言</string>
+    <string name="home_hint_first">首次使用请先安装固件并完成设置</string>
+    <string name="home_store_entry">应用商店</string>
+    <string name="home_filemanager_entry">文件管理</string>
+    <string name="home_harmony_entry">鸿蒙空间</string>
+    <string name="home_update_entry">软件更新</string>
+</resources>

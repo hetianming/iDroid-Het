@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_mac_orientation">顯示方向</string>
+    <string name="settings_mac_orientation_landscape">橫向</string>
+    <string name="settings_mac_orientation_portrait">直向</string>
+</resources>

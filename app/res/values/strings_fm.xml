@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="fm_title">File Manager</string>
+    <string name="fm_pick_ipa">Select an IPA file</string>
+    <string name="fm_pick_fw">Select a firmware file</string>
+    <string name="fm_root_sdcard">Internal storage</string>
+    <string name="fm_up">Up</string>
+    <string name="fm_refresh">Refresh</string>
+    <string name="fm_show_hidden">Hidden files</string>
+    <string name="fm_select_all">Select all</string>
+    <string name="fm_copy">Copy</string>
+    <string name="fm_move">Move</string>
+    <string name="fm_delete">Delete</string>
+    <string name="fm_rename">Rename</string>
+    <string name="fm_new_folder">New folder</string>
+    <string name="fm_cancel">Cancel</string>
+    <string name="fm_confirm">OK</string>
+    <string name="fm_delete_confirm">Delete the selected items?</string>
+    <string name="fm_rename_title">Rename</string>
+    <string name="fm_new_folder_title">New folder</string>
+    <string name="fm_input_name">Name</string>
+    <string name="fm_empty">Empty folder</string>
+    <string name="fm_need_permission">All-files access is required to browse /sdcard</string>
+    <string name="fm_grant">Grant access</string>
+    <string name="fm_copied">Copied</string>
+    <string name="fm_moved">Moved</string>
+    <string name="fm_deleted">Deleted</string>
+    <string name="fm_renamed">Renamed</string>
+    <string name="fm_created">Created</string>
+    <string name="fm_no_clipboard">Clipboard is empty</string>
+    <string name="fm_open">Open</string>
+    <string name="fm_details">Details</string>
+    <string name="fm_paste">Paste here</string>
+    <string name="fm_actions">Actions</string>
+    <string name="fm_copied_clip">Copied — paste it in the target folder</string>
+    <string name="fm_cut_clip">Cut — paste it in the target folder</string>
+    <string name="fm_hide_hidden">Hide hidden files</string>
+    <string name="fm_select_first">Select items first</string>
+    <string name="fm_copy_failed">Could not paste here</string>
+    <string name="fm_rename_failed">Rename failed (name in use?)</string>
+    <string name="fm_browse_tip">Tap a folder to enter · Long-press a file for actions</string>
+    <string name="fm_exit_multi">Exit selection</string>
+    <string name="fm_size">Size</string>
+    <string name="fm_modified">Modified</string>
+    <string name="fm_pick_hint_ipa">Tap an .ipa file to install</string>
+    <string name="fm_pick_hint_fw">Tap an .ipsw / .zip firmware file to install</string>
+    <string name="fm_install_ipa">Install IPA to iOS</string>
+    <string name="fm_install_queued">Queued for install — available when iOS next starts</string>
+    <string name="fm_install_selected">Install %d IPAs to iOS</string>
+    <string name="fm_install_queued_multi">Queued %d IPAs — available when iOS next starts</string>
+</resources>

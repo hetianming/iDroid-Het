@@ -742,4 +742,33 @@ final class Installer {
         Log.w(TAG, text);
         new Handler(Looper.getMainLooper()).post(() -> Toast.makeText(c, text, Toast.LENGTH_LONG).show());
     }
+
+    /**
+     * Queue one IPA into the guest inbox for a background install, WITHOUT starting the
+     * guest UI or showing the history dialog. The guest installer daemon installs it when
+     * iOS next starts (or at once if iOS is already running). Added by this build; the
+     * patch is re-applied after every official sync.
+     */
+    static void installQuietly(Context context, Uri uri) {
+        if (uri == null) return;
+        Context app = context.getApplicationContext();
+        Device device = Device.current(app);
+        if (!device.ios()) return;
+        File home = device.home(app);
+        run(home, () -> {
+            try {
+                InstallJobs store = new InstallJobs(home);
+                try { store.recover(); }
+                catch (IOException e) { Log.w(TAG, "Cannot recover earlier IPA jobs", e); }
+                String name = displayName(app, uri);
+                InstallJobs.Job j = new InstallJobs.Job(InstallJobs.newId(),
+                        name != null ? name : String.valueOf(uri.getLastPathSegment()));
+                store.save(j, "queued", "");
+                install(app, store, j, uri);
+                store.recover();
+            } catch (IOException | RuntimeException e) {
+                Log.e(TAG, "Cannot queue IPA in background", e);
+            }
+        });
+    }
 }

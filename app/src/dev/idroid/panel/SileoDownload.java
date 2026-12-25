@@ -18,6 +18,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -85,13 +86,13 @@ final class SileoDownload {
             String[] f = line.split("\t");
             try {
                 if (f.length != 4 || f[0].isEmpty() || f[0].contains("/") || f[0].startsWith(".")
-                        || f[2].length() != 64 || !f[2].matches("[0-9a-fA-F]{64}")
+                        || !f[2].matches("[0-9a-fA-F]{64}")
                         || !f[3].startsWith("https://")) {
                     throw new IOException("unexpected line from fwprep: " + line);
                 }
                 long size = Long.parseLong(f[1]);
                 if (size < 0) throw new IOException("unexpected line from fwprep: " + line);
-                items.add(new Item(f[0], size, f[2], f[3]));
+                items.add(new Item(f[0], size, f[2].toLowerCase(Locale.ROOT), f[3]));
             } catch (NumberFormatException e) {
                 throw new IOException("unexpected line from fwprep: " + line);
             }
@@ -101,7 +102,7 @@ final class SileoDownload {
     }
 
     static List<Item> items(File fwprep) throws IOException {
-        Process p = new ProcessBuilder(fwprep.getPath(), "sileo", "list").start();
+        Process p = new ProcessBuilder(Pin.wrap(fwprep.getPath(), "sileo", "list")).start();
         try (InputStream in = p.getInputStream()) {
             java.io.ByteArrayOutputStream all = new java.io.ByteArrayOutputStream();
             byte[] buf = new byte[4096];
@@ -195,7 +196,7 @@ final class SileoDownload {
         }
         if (got != size) throw new IOException("less data than expected");
         StringBuilder hex = new StringBuilder(64);
-        for (byte b : digest.digest()) hex.append(String.format("%02x", b & 0xff));
+        for (byte b : digest.digest()) hex.append(String.format(java.util.Locale.ROOT, "%02x", b & 0xff));
         return hex.toString();
     }
 
@@ -203,7 +204,7 @@ final class SileoDownload {
     static SileoBootstrap.Archive archive(File fwprep, File dir) {
         if (!ready(dir)) return null;
         return () -> {
-            Process p = new ProcessBuilder(fwprep.getPath(), "sileo", "tar", dir.getPath())
+            Process p = new ProcessBuilder(Pin.wrap(fwprep.getPath(), "sileo", "tar", dir.getPath()))
                     .redirectError(new File(dir, "fwprep.log")).start();
             return new FilterInputStream(p.getInputStream()) {
                 @Override public void close() throws IOException {

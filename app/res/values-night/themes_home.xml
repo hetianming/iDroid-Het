@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- Night mode: dark backdrop needs light status-bar icons, not Theme.Home's
+         light-mode default. Applied to every custom-styled activity. -->
+    <style name="Theme.Home" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/home_bg</item>
+        <item name="android:colorBackground">@color/home_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/home_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:alertDialogTheme">@style/Home.Dialog</item>
+    </style>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- Home screen palette (semantic). The reverse/values-night file overrides these so the
+         whole home follows the system light/dark mode, like iOS's own semantic colours. -->
+    <color name="home_bg">#FFF2F2F7</color>
+    <color name="home_glow_1">#5E007AFF</color>
+    <color name="home_glow_2">#4A34C759</color>
+    <color name="home_glow_3">#3EFF9F0A</color>
+    <color name="home_glow_4">#40AF52DE</color>
+    <color name="home_card">#F7FFFFFF</color>
+    <color name="home_card_stroke">#1A000000</color>
+    <color name="home_label">#FF1C1C1E</color>
+    <color name="home_secondary">#FF8E8E93</color>
+    <color name="home_tertiary">#FF6E6E73</color>
+    <color name="home_separator">#FFE5E5EA</color>
+    <color name="home_blue">#FF007AFF</color>
+    <color name="home_green">#FF34C759</color>
+    <color name="home_orange">#FFFF9F0A</color>
+    <color name="home_red">#FFFF3B30</color>
+    <color name="home_sky">#FF00A2FF</color>
+    <color name="home_purple">#FFAF52DE</color>
+    <color name="home_indigo">#FF5856D6</color>
+    <color name="home_pressed">#FFE5E5EA</color>
+    <color name="home_icon_gray">#FF8E8E93</color>
+    <color name="home_on_color">#FFFFFFFF</color>
+    <color name="home_status_bg">#14FFFFFF</color>
+    <color name="home_dialog_bg">#F7FFFFFF</color>
+</resources>

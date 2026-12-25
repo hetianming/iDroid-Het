@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 安装软件（本地 IPA）：一个向下落入托盘的应用方块，表示"安装"而非"下载"。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 应用方块（圆角方块 + 内嵌圆点） -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M9,3h6a2,2 0 0 1 2,2v2h-2V5H9v12h6v-2h2v2a2,2 0 0 1 -2,2H9a2,2 0 0 1 -2,-2V5a2,2 0 0 1 2,-2z" />
+    <!-- 向下箭头：落入应用 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M17,10h-4V6h-2v4H7l5,5 5,-5z" />
+    <!-- 底部托盘横线 -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M16,19v2H8v-2H6v3a1,1 0 0 0 1,1h10a1,1 0 0 0 1,-1v-3h-2z" />
+</vector>

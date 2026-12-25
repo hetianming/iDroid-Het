@@ -48,9 +48,16 @@ bool test_signal_pending;
 bool guest_sigchld_autoreap() { return test_autoreap; }
 bool guest_signal_has_pending(ThreadHost*) { return test_signal_pending; }
 bool guest_signal_is_caught(int) { return false; }
+namespace iokit {
+std::atomic<int32_t> last_released;
+void release_process(int32_t pid) { last_released = pid; }
+}
 namespace torch {
 void on_process_exit() {}
 void release_process(int32_t) {}
+}
+namespace identity {
+bool mac() { return false; }
 }
 
 namespace vm {
@@ -70,6 +77,10 @@ int create_host_thread(pthread_t* th, const pthread_attr_t* attr, void* (*fn)(vo
   ++thread_attempts;
   if (int err = thread_error.exchange(0)) return err;
   return pthread_create(th, attr, fn, arg);
+}
+extern "C" int idroid_guest_write(void* dst, const void* src, size_t n) {
+  memcpy(dst, src, n);
+  return 0;
 }
 }
 
@@ -334,6 +345,7 @@ void silent_termination() {
   check(!w.result.err && w.result.v0 == static_cast<uint64_t>(c.pid) && w.status == SIGTERM,
         "wildcard wait returns unreported host signal");
   refs(baseline_refs);
+  check(idroid::iokit::last_released == c.pid, "waiter releases unreported producer by guest PID");
   puts("ok blocked wildcard wait catches silent SIGTERM");
 }
 
@@ -348,6 +360,7 @@ void killed_after_exit_report() {
   host_ended(c);
   p::poll_children();
   check(p::g->procs[c.slot].task_gone, "observer cleans reported-but-killed child");
+  check(idroid::iokit::last_released == c.pid, "observer releases dead producer by guest PID");
   check(p::g->procs[c.slot].status == SIGKILL, "host signal supersedes pre-exit status");
   refs(baseline_refs);
   p::poll_children();
@@ -961,7 +974,12 @@ void dyld_record() {
   next.all_image_info_addr = 0x104002000;
   next.all_image_info_size = 192;
   uint32_t execs = self.execs;
+  using Dirty = p::DirtyState;
+  check(p::dirty_control(1, Dirty::kTrack, Dirty::kTracked).err == 0 &&
+        p::dirty_control(1, Dirty::kSet, 1).err == 0 &&
+        p::dirty_control(1, Dirty::kGet, 0).v0 == (Dirty::kTracked | Dirty::kIsDirty), "dirty before exec");
   p::publish_dyld(next, true);
+  check(p::dirty_control(1, Dirty::kGet, 0).v0 == 0 && !self.dirty.busy(0), "exec forgets dirty tracking");
   check(self.execs == execs + 1 && p::dyld_info_of_pid(1, &addr, &size) &&
         addr == next.all_image_info_addr && size == next.all_image_info_size, "exec replaces prior record");
   check(p::update_dyld_info(0x180003000, 256) && !p::update_dyld_info(0x180004000, 256),
